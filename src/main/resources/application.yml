@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: fd-service
+  jackson:
+    deserialization:
+      # "tenureMonths": 6.9 must be rejected, not silently truncated to 6
+      accept-float-as-int: false
+
+server:
+  port: 8080
+
+# --- The (fake) bank our service talks to over HTTP ---
+bank:
+  base-url: http://localhost:8080/fake-bank
+  connect-timeout: 1s
+  read-timeout: 2s
+  circuit-breaker:
+    failure-threshold: 5     # consecutive failed bank interactions (503 / timeout) before opening
+    open-duration: 30s       # how long we refuse to call the bank once open
+
+deposit:
+  min-amount: 10
+
+# --- Fake bank behaviour ---
+fake-bank:
+  slow-delay: 5s             # amount 999: record the FD, then wait this long before answering
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,bankcircuitbreaker
